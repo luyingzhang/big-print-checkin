@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大字版活動簽到表</title>
+<meta name="description" content="給社區長輩活動使用的大字版簽到工具，資料只存在這台電腦或平板，可離線使用。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="top">
+  <h1 id="title">大字版活動簽到表</h1>
+  <button type="button" id="btnHome" class="small" hidden>回到首頁</button>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- 首頁 -->
+  <section id="v-home" class="view" aria-labelledby="title">
+    <div class="home-btns">
+      <button type="button" class="giant c1" data-go="checkin">我要簽到</button>
+      <button type="button" class="giant c2" data-go="new">新增活動</button>
+      <button type="button" class="giant c3" data-go="stats">看統計</button>
+    </div>
+    <details class="help">
+      <summary>使用說明</summary>
+      <ol>
+        <li>先按「新增活動」，選活動種類（日期會自動帶入今天）。</li>
+        <li>再按「我要簽到」，輸入長輩的暱稱或編號，按「簽到」。常來的長輩會出現在下方，直接點名字就完成。</li>
+        <li>按錯了？按「按錯了，上一步」就能取消剛才的動作。</li>
+        <li>按「看統計」可看每月各活動人次，和這個月最少來的長輩。</li>
+        <li>資料只存在這台機器的瀏覽器裡。換電腦前，請到統計頁按「匯出成表格檔」，再到新電腦按「匯入備份」。</li>
+      </ol>
+      <p>本工具不收集身分證、電話等個人資料，建議只用暱稱或編號。</p>
+    </details>
+  </section>
+
+  <!-- 新增活動 -->
+  <section id="v-new" class="view" aria-labelledby="h-new" hidden>
+    <h2 id="h-new">新增活動</h2>
+    <fieldset>
+      <legend>1. 選擇活動種類</legend>
+      <div class="types" id="newTypes"></div>
+    </fieldset>
+    <div class="field">
+      <label for="newDate">2. 活動日期</label>
+      <input type="date" id="newDate">
+    </div>
+    <div class="field">
+      <label for="newNote">3. 活動名稱（可不填）</label>
+      <input type="text" id="newNote" maxlength="30" placeholder="例如：上午場">
+    </div>
+    <button type="button" id="btnCreate" class="big ok">建立活動</button>
+    <p id="newMsg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- 簽到 -->
+  <section id="v-checkin" class="view" aria-labelledby="h-checkin" hidden>
+    <h2 id="h-checkin">我要簽到</h2>
+    <div id="noSession" hidden>
+      <p class="notice">還沒有活動可以簽到，請先新增活動。</p>
+      <button type="button" class="big ok" data-go="new">去新增活動</button>
+    </div>
+    <div id="yesSession">
+      <fieldset>
+        <legend>1. 選擇活動（最近的活動）</legend>
+        <div class="types" id="sessionList"></div>
+      </fieldset>
+      <div class="field">
+        <label for="nameInput">2. 長輩的暱稱或編號</label>
+        <input type="text" id="nameInput" maxlength="20" autocomplete="off" placeholder="例如：王奶奶 或 015">
+      </div>
+      <button type="button" id="btnSign" class="big ok">簽到</button>
+      <div id="quickBox">
+        <h3>常來的長輩（點名字就簽到）</h3>
+        <div class="quick" id="quickList"></div>
+      </div>
+      <div id="todayBox">
+        <h3 id="todayTitle">這場已簽到</h3>
+        <ul id="todayList" class="names"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 統計 -->
+  <section id="v-stats" class="view" aria-labelledby="h-stats" hidden>
+    <h2 id="h-stats">看統計</h2>
+    <div class="monthbar">
+      <button type="button" id="prevM" class="small" aria-label="上一個月">◀ 上個月</button>
+      <strong id="monthLabel" aria-live="polite"></strong>
+      <button type="button" id="nextM" class="small" aria-label="下一個月">下個月 ▶</button>
+    </div>
+    <h3>各活動參與人次</h3>
+    <div id="chart" role="img" aria-label="各活動參與人次長條圖"></div>
+    <table id="chartTable" class="sr-table">
+      <caption>各活動參與人次</caption>
+      <thead><tr><th scope="col">活動</th><th scope="col">人次</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div id="care" class="care"></div>
+    <h3>資料保存</h3>
+    <div class="row">
+      <button type="button" id="btnExport" class="big">匯出成表格檔</button>
+      <button type="button" id="btnImport" class="big">匯入備份</button>
+      <input type="file" id="fileImport" accept=".csv,text/csv" hidden>
+    </div>
+    <p id="dataMsg" class="msg" role="status" aria-live="polite"></p>
+    <button type="button" id="btnClear" class="small danger">清除所有資料</button>
+  </section>
+
+</main>
+
+<div class="undobar">
+  <button type="button" id="btnUndo" class="undo" disabled>↶ 按錯了，上一步</button>
+  <span id="undoMsg" role="status" aria-live="polite"></span>
+</div>
+
+<div id="success" class="success" role="alert" hidden>
+  <div><span class="check">✔</span><span id="successText">簽到成功</span></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
